@@ -95,32 +95,32 @@ tasks {
 }
 
 // In-game end-to-end test against a real dedicated server:
-// ./gradlew :26.4:runClientGameTest -> "XSOPTIMZER TEST PASSED" in the log
+// ./gradlew :26.4:runClientGameTest -> "XOPTIZER TEST PASSED" in the log
 fabricApi {
     configureTests {
         createSourceSet = true
-        modId = "xsoptimzer-test"
+        modId = "xoptizer-test"
         enableGameTests = false
         enableClientGameTests = true
         eula = true
-        username = "OptimzerTester"
+        username = "XOptizerTester"
     }
 }
 
 // 1.21.11 is obfuscated: in development it runs with Mojang names, players run intermediary names. Its test also
-// runs the remapped jar the way a player would: ./gradlew :1.21.11:prodClientGameTest -> "XSOPTIMZER TEST PASSED"
+// runs the remapped jar the way a player would: ./gradlew :1.21.11:prodClientGameTest -> "XOPTIZER TEST PASSED"
 if (sc.current.version == "1.21.11") {
     val gametestSources = sourceSets.getByName("gametest")
     val gametestJar = tasks.register<Jar>("gametestJar") {
         from(gametestSources.output)
-        archiveBaseName = "xsoptimzer-test"
+        archiveBaseName = "xoptizer-test"
         archiveClassifier = "dev"
         destinationDirectory = layout.buildDirectory.dir("gametest")
     }
     val remapGametestJar = tasks.register<net.fabricmc.loom.task.RemapJarTask>("remapGametestJar") {
         inputFile = gametestJar.flatMap { it.archiveFile }
         classpath.from(gametestSources.compileClasspath)
-        archiveBaseName = "xsoptimzer-test"
+        archiveBaseName = "xoptizer-test"
         archiveClassifier = ""
         destinationDirectory = layout.buildDirectory.dir("gametest")
     }

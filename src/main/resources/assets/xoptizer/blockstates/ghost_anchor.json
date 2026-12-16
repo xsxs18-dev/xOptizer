@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "xoptizer:block/ghost_anchor" }
+  }
+}

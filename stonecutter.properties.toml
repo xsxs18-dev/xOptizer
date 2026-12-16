@@ -1,8 +1,8 @@
 # Shared properties, see https://stonecutter.kikugie.dev/wiki/config/properties
-mod.id = "xsoptimzer"
-mod.name = "xsoptimzer"
-mod.group = "com.xsxs18.optimzer"
-mod.version = "1.0.0"
+mod.id = "xoptizer"
+mod.name = "xOptizer"
+mod.group = "com.xsxs18.xoptizer"
+mod.version = "1.0.1"
 
 deps.fabric_loader = "0.20.1"
 loomx.loom_version = "1.19.7"

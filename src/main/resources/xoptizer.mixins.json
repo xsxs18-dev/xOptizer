@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.xsxs18.xoptizer.mixin",
+  "compatibilityLevel": "${java}",
+  "client": [
+    "BowItemMixin",
+    "ClientLevelAccessor",
+    "ClientLevelMixin",
+    "ClientPacketListenerMixin",
+    "CrossbowItemMixin",
+    "EndCrystalItemMixin",
+    "EnderpearlItemMixin",
+    "EntityRenderDispatcherMixin",
+    "LivingEntityAccessor",
+    "LivingEntityMixin",
+    "LocalPlayerMixin",
+    "MinecraftMixin",
+    "MultiPlayerGameModeMixin",
+    "ProjectileMixin",
+    "RespawnAnchorBlockMixin",
+    "WindChargeItemMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

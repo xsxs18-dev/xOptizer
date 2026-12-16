@@ -6,17 +6,17 @@
   "description": "Client-side PvP optimizer bundle: crystals, anchors, food, pearls, wind charges, bows, crossbows, spears and maces react on your side right away instead of waiting for the server.",
   "authors": ["xsxs18"],
   "contact": {
-    "sources": "https://github.com/xsxs18-dev/xsoptimzer",
-    "issues": "https://github.com/xsxs18-dev/xsoptimzer/issues"
+    "sources": "https://github.com/xsxs18-dev/xOptizer",
+    "issues": "https://github.com/xsxs18-dev/xOptizer/issues"
   },
   "license": "MIT",
-  "icon": "assets/xsoptimzer/icon.png",
+  "icon": "assets/xoptizer/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": ["com.xsxs18.optimzer.XsOptimzer"],
-    "modmenu": ["com.xsxs18.optimzer.config.ModMenuEntry"]
+    "client": ["com.xsxs18.xoptizer.XOptizer"],
+    "modmenu": ["com.xsxs18.xoptizer.config.ModMenuEntry"]
   },
-  "mixins": ["xsoptimzer.mixins.json"],
+  "mixins": ["xoptizer.mixins.json"],
   "depends": {
     "fabricloader": ">=0.17.0",
     "minecraft": "${minecraft}",

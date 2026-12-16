@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "id": "xsoptimzer-test",
+  "id": "xoptizer-test",
   "version": "1.0.0",
-  "name": "xsoptimzer test",
+  "name": "xoptizer test",
   "environment": "*",
   "entrypoints": {
-    "fabric-client-gametest": ["com.xsxs18.optimzer.test.OptimzerTest"]
+    "fabric-client-gametest": ["com.xsxs18.xoptizer.test.XOptizerTest"]
   },
-  "depends": { "xsoptimzer": "*" }
+  "depends": { "xoptizer": "*" }
 }

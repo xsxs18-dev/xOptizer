@@ -21,4 +21,4 @@ stonecutter {
     }
 }
 
-rootProject.name = "xsoptimzer"
+rootProject.name = "xoptizer"

@@ -7,6 +7,7 @@ import com.xsxs18.xoptizer.feature.Crossbows;
 import com.xsxs18.xoptizer.feature.Crystals;
 import com.xsxs18.xoptizer.feature.Food;
 import com.xsxs18.xoptizer.feature.Projectiles;
+import com.xsxs18.xoptizer.feature.Totems;
 import com.xsxs18.xoptizer.sync.Echoes;
 import com.xsxs18.xoptizer.sync.UseSync;
 import net.fabricmc.api.ClientModInitializer;
@@ -56,6 +57,7 @@ public final class XOptizer implements ClientModInitializer {
         Projectiles.tick(mc.level);
         Crossbows.tick(mc.player);
         UseSync.tick(mc.player);
+        Totems.tick(mc.player);
     }
 
     /** New world, new dimension or disconnected: nothing we predicted carries over. */
@@ -65,6 +67,7 @@ public final class XOptizer implements ClientModInitializer {
         Projectiles.reset();
         Crossbows.reset();
         Food.reset();
+        Totems.reset();
         UseSync.reset();
         Echoes.clear();
     }

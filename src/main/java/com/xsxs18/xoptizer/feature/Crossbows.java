@@ -108,7 +108,9 @@ public final class Crossbows {
         if (charged == null || charged.isEmpty()) {
             return;
         }
-        int shots = shotCount(charged);
+        List<ItemStack> loaded = chargedItems(charged);
+        int shots = loaded.size();
+        Projectiles.arrowsShot(player, crossbow, loaded, 3.15F, true, true);
         crossbow.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
         predict(hand == InteractionHand.MAIN_HAND ? mainHandSlot(player) : InventoryMenu.SHIELD_SLOT, false);
         RandomSource random = player.getRandom();
@@ -261,13 +263,13 @@ public final class Crossbows {
         //?}
     }
 
-    private static int shotCount(ChargedProjectiles charged) {
+    private static List<ItemStack> chargedItems(ChargedProjectiles charged) {
         //? if >=26.3 {
-        return (int) charged.itemCopies().count();
+        return charged.itemCopies().toList();
         //?} else if >=26.1 {
-        /*return charged.itemCopies().size();
+        /*return charged.itemCopies();
         *///?} else {
-        /*return charged.getItems().size();
+        /*return charged.getItems();
         *///?}
     }
 

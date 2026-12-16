@@ -140,6 +140,8 @@ if (sc.current.version == "1.21.11") {
         mods.setFrom()
         runDir = prodRun
         jvmArgs.addAll("-Dfabric.client.gametest", "-Xmx3G")
+        // A test run is never "up to date".
+        outputs.upToDateWhen { false }
         val run = prodRun.get().asFile
         doFirst {
             // The test starts its own dedicated server in this folder.

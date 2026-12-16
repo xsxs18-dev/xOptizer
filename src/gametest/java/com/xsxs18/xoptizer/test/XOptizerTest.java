@@ -6,6 +6,7 @@ import com.xsxs18.xoptizer.feature.Crossbows;
 import com.xsxs18.xoptizer.feature.Crystals;
 import com.xsxs18.xoptizer.feature.Food;
 import com.xsxs18.xoptizer.feature.Projectiles;
+import com.xsxs18.xoptizer.feature.Totems;
 import com.xsxs18.xoptizer.sync.Echoes;
 import com.xsxs18.xoptizer.sync.UseSync;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -22,6 +23,9 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -80,12 +84,18 @@ public class XOptizerTest implements FabricClientGameTest {
 
                 crystals();
                 anchors();
+                totems();
                 food();
                 crossbow();
                 bow();
                 quickBowTap();
                 pearl();
                 windCharge();
+                splashing(Items.EXPERIENCE_BOTTLE, "experience bottle", ThrownExperienceBottle.class);
+                splashing(Items.SPLASH_POTION, "splash potion", ThrownSplashPotion.class);
+                splashing(Items.SNOWBALL, "snowball", Snowball.class);
+                arrows(false);
+                arrows(true);
                 mace();
                 spear();
 
@@ -220,6 +230,41 @@ public class XOptizerTest implements FabricClientGameTest {
         clearInventory();
     }
 
+    // ------------------------------------------------------------------ totems
+
+    private void totems() {
+        home();
+        give(Items.TOTEM_OF_UNDYING, 1);
+        int shown = Totems.swapsShown;
+        ctx.getInput().pressKey(o -> o.keySwapOffhand);
+        int ticks = ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING), 10);
+        check(Totems.swapsShown == shown + 1, "the swap was shown on our side");
+        // The server's answer takes a round trip (3 ticks here); ours shows on the tick the key is handled.
+        check(ticks <= 1, "totem in the offhand after " + ticks + " ticks");
+        ctx.waitTicks(10);
+        boolean serverOffhand = server.computeOnServer(s -> player(s).getOffhandItem().is(Items.TOTEM_OF_UNDYING) && player(s).getMainHandItem().isEmpty());
+        boolean clientOffhand = ctx.computeOnClient(mc -> mc.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING) && mc.player.getMainHandItem().isEmpty());
+        check(serverOffhand && clientOffhand, "both sides agree on the swap");
+        LOG.info("XOPTIZER totem: swapped into the offhand after {} ticks", ticks);
+
+        // A ghost totem: in a hotbar slot on our screen only. A pop has to clear it up.
+        ctx.runOnClient(mc -> mc.player.getInventory().setItem(3, new ItemStack(Items.TOTEM_OF_UNDYING)));
+        cmd("effect clear " + name + " minecraft:resistance");
+        ctx.waitTicks(5);
+        int resyncs = Totems.resyncs;
+        cmd("damage " + name + " 100 minecraft:generic");
+        ctx.waitFor(mc -> Totems.resyncs > resyncs, 60);
+        ctx.waitTicks(10);
+        boolean ghostGone = ctx.computeOnClient(mc -> mc.player.getInventory().getItem(3).isEmpty());
+        boolean popped = server.computeOnServer(s -> player(s).isAlive() && player(s).getOffhandItem().isEmpty());
+        check(popped, "the totem saved us on the server");
+        check(ghostGone, "the ghost totem was cleared after the pop");
+        LOG.info("XOPTIZER totem: anti-ghost cleared a totem only our screen had");
+        cmd("effect give " + name + " minecraft:resistance infinite 255 true");
+        cmd("effect give " + name + " minecraft:instant_health 1 10 true");
+        clearInventory();
+    }
+
     // ------------------------------------------------------------------ food
 
     private void food() {
@@ -293,6 +338,10 @@ public class XOptizerTest implements FabricClientGameTest {
     private void bow() {
         give(Items.ARROW, 8);
         give(Items.BOW, 1);
+        ctx.runOnClient(mc -> {
+            mc.player.setYRot(0.0F);
+            mc.player.setXRot(35.0F);
+        });
         int sounds = Echoes.droppedSounds;
         ctx.getInput().holdKeyFor(o -> o.keyUse, 22);
         ctx.waitTicks(15);
@@ -391,6 +440,105 @@ public class XOptizerTest implements FabricClientGameTest {
         LOG.info("XOPTIZER wind charge: ours at once, never two at a time, cleaned up");
         clearInventory();
         home();
+    }
+
+    /** Thrown things that break where they land: ours at once, one at a time, landing shown early and only once. */
+    private void splashing(Item item, String what, Class<? extends Entity> kind) {
+        home();
+        if (item == Items.SPLASH_POTION) {
+            cmd("give " + name + " minecraft:splash_potion[potion_contents={potion:\"minecraft:healing\"}] 2");
+            ctx.waitFor(mc -> count(mc.player.getInventory().getNonEquipmentItems(), Items.SPLASH_POTION) >= 2, 100);
+            selectHotbar(item);
+        } else {
+            give(item, 4);
+        }
+        int thrown = Projectiles.thrownCount;
+        int paired = Projectiles.pairedCount;
+        int landings = Projectiles.landingsShown;
+        int events = Echoes.droppedEvents;
+        ctx.runOnClient(mc -> {
+            mc.player.setYRot(0.0F);
+            mc.player.setXRot(55.0F);
+            mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+        });
+        check(Projectiles.thrownCount == thrown + 1, what + ": ours flies at once");
+        int maxSeen = 0;
+        for (int i = 0; i < 40; i++) {
+            ctx.waitTick();
+            maxSeen = Math.max(maxSeen, ctx.computeOnClient(mc -> count(mc, kind)));
+        }
+        check(Projectiles.pairedCount > paired, what + ": the server's one was paired with ours");
+        check(maxSeen == 1, what + ": drawn " + maxSeen + " times at once");
+        check(Projectiles.landingsShown > landings, what + ": the landing showed on our side");
+        if (item != Items.SNOWBALL) {
+            check(Echoes.droppedEvents > events, what + ": the server's splash did not show a second time");
+        }
+        check(clean(), "nothing of the " + what + " left over");
+        LOG.info("XOPTIZER {}: ours at once, never two at a time, landing shown early", what);
+        cmd("kill @e[type=minecraft:experience_orb]");
+        cmd("kill @e[type=minecraft:area_effect_cloud]");
+        clearInventory();
+    }
+
+    /** Arrows from a bow, or three from a multishot crossbow: ours at once, never more than one per real arrow. */
+    private void arrows(boolean multishot) {
+        home();
+        give(Items.ARROW, 16);
+        int expected = multishot ? 3 : 1;
+        if (multishot) {
+            give(Items.CROSSBOW, 1);
+            cmd("enchant " + name + " minecraft:multishot 1");
+            ctx.waitFor(mc -> mc.player.getMainHandItem().isEnchanted(), 100);
+        } else {
+            give(Items.BOW, 1);
+        }
+        ctx.runOnClient(mc -> {
+            mc.player.setYRot(0.0F);
+            mc.player.setXRot(30.0F);
+        });
+        int thrown = Projectiles.thrownCount;
+        int paired = Projectiles.pairedCount;
+        int handed = Projectiles.handedOver;
+        if (multishot) {
+            ctx.getInput().holdKey(o -> o.keyUse);
+            ctx.waitFor(mc -> CrossbowItem.isCharged(mc.player.getMainHandItem()), 60);
+            ctx.getInput().releaseKey(o -> o.keyUse);
+            ctx.waitTicks(4);
+            ctx.getInput().pressKey(o -> o.keyUse);
+            ctx.waitFor(mc -> Projectiles.thrownCount >= thrown + expected, 10);
+        } else {
+            ctx.getInput().holdKeyFor(o -> o.keyUse, 22);
+            ctx.waitFor(mc -> Projectiles.thrownCount >= thrown + expected, 10);
+        }
+        String what = multishot ? "multishot crossbow" : "bow";
+        check(Projectiles.thrownCount == thrown + expected, what + ": " + (Projectiles.thrownCount - thrown) + " arrows of ours");
+        int maxSeen = 0;
+        for (int i = 0; i < 50; i++) {
+            ctx.waitTick();
+            maxSeen = Math.max(maxSeen, ctx.computeOnClient(mc -> count(mc, net.minecraft.world.entity.projectile.arrow.AbstractArrow.class)));
+        }
+        check(Projectiles.pairedCount == paired + expected, what + ": the server's arrows were paired, " + (Projectiles.pairedCount - paired));
+        check(maxSeen <= expected, what + ": " + maxSeen + " arrows drawn at once for " + expected);
+        check(Projectiles.handedOver >= handed + expected, what + ": the stuck arrows are the server's now");
+        int stuck = ctx.computeOnClient(mc -> count(mc, net.minecraft.world.entity.projectile.arrow.AbstractArrow.class));
+        check(stuck == expected, what + ": " + stuck + " arrows stuck at the end");
+        check(clean(), "nothing of the arrows left over");
+        LOG.info("XOPTIZER {}: {} arrows at once, never doubled, the real ones stuck where ours did", what, expected);
+        cmd("kill @e[type=minecraft:arrow]");
+        clearInventory();
+    }
+
+    private void selectHotbar(Item item) {
+        ctx.runOnClient(mc -> {
+            List<ItemStack> items = mc.player.getInventory().getNonEquipmentItems();
+            for (int i = 0; i < 9; i++) {
+                if (items.get(i).is(item)) {
+                    mc.player.getInventory().setSelectedSlot(i);
+                    break;
+                }
+            }
+        });
+        ctx.waitTicks(3);
     }
 
     /** Entities of this kind in the list every renderer draws from. */

@@ -7,6 +7,7 @@ import com.xsxs18.xoptizer.feature.Anchors;
 import com.xsxs18.xoptizer.feature.Crossbows;
 import com.xsxs18.xoptizer.feature.Food;
 import com.xsxs18.xoptizer.feature.Projectiles;
+import com.xsxs18.xoptizer.feature.Totems;
 import com.xsxs18.xoptizer.sync.Echoes;
 import com.xsxs18.xoptizer.sync.UseSync;
 import net.minecraft.client.Minecraft;
@@ -50,7 +51,15 @@ public abstract class ClientPacketListenerMixin {
     private void xop$entityEvent(ClientboundEntityEventPacket packet, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         // 9: "you finished using your item"
-        if (packet.getEventId() == 9 && mc.player != null && mc.level != null && packet.getEntity(mc.level) == mc.player && !Food.serverFinished()) {
+        if (mc.level == null) {
+            return;
+        }
+        Entity entity = packet.getEntity(mc.level);
+        if (packet.getEventId() == 35 && mc.player != null && entity == mc.player) {
+            Totems.popped();
+        } else if (packet.getEventId() == 9 && mc.player != null && entity == mc.player && !Food.serverFinished()) {
+            ci.cancel();
+        } else if (entity != null && Projectiles.alreadyShown(entity, packet.getEventId())) {
             ci.cancel();
         }
     }

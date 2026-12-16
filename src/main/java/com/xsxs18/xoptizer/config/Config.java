@@ -25,12 +25,18 @@ public final class Config {
 
     public boolean crystals = true;
     public boolean anchors = true;
+    public boolean totems = true;
+    public boolean totemAntiGhost = true;
     public boolean food = true;
     public boolean foodKeepSlowdown = true;
     public boolean crossbows = true;
     public boolean bows = true;
     public boolean pearls = true;
     public boolean windCharges = true;
+    public boolean xpBottles = true;
+    public boolean potions = true;
+    public boolean arrows = true;
+    public boolean throwables = true;
     public boolean maces = true;
     public boolean spears = true;
 

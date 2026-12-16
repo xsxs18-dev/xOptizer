@@ -14,11 +14,10 @@ import java.util.function.Predicate;
 public final class Opt {
     public static final Predicate<Config> CRYSTALS = c -> c.crystals;
     public static final Predicate<Config> ANCHORS = c -> c.anchors;
+    public static final Predicate<Config> TOTEMS = c -> c.totems;
     public static final Predicate<Config> FOOD = c -> c.food;
     public static final Predicate<Config> CROSSBOWS = c -> c.crossbows;
     public static final Predicate<Config> BOWS = c -> c.bows;
-    public static final Predicate<Config> PEARLS = c -> c.pearls;
-    public static final Predicate<Config> WIND_CHARGES = c -> c.windCharges;
     public static final Predicate<Config> MACES = c -> c.maces;
     public static final Predicate<Config> SPEARS = c -> c.spears;
 

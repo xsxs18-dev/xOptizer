@@ -2,6 +2,7 @@ package com.xsxs18.xoptizer.config;
 
 import com.xsxs18.xoptizer.Screens;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ScrollableLayout;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -13,12 +14,13 @@ import net.minecraft.network.chat.MutableComponent;
 
 import java.util.function.Consumer;
 
-/** On/off switches in three groups. Changes are saved when you leave the screen. */
+/** On/off switches in groups, scrolling when the window is small. Changes are saved when you leave the screen. */
 public final class ConfigScreen extends Screen {
     private static final int BUTTON_WIDTH = 150;
 
     private final Screen parent;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 26, 28);
+    private ScrollableLayout scroll;
 
     public ConfigScreen(Screen parent) {
         super(Component.translatable("xoptizer.settings.title"));
@@ -37,16 +39,25 @@ public final class ConfigScreen extends Screen {
         section(rows, "crystal");
         rows.addChild(toggle("crystals", c.crystals, v -> c.crystals = v));
         rows.addChild(toggle("anchors", c.anchors, v -> c.anchors = v));
+        rows.addChild(toggle("totems", c.totems, v -> c.totems = v));
+        rows.addChild(toggle("totemAntiGhost", c.totemAntiGhost, v -> c.totemAntiGhost = v));
         section(rows, "items");
         rows.addChild(toggle("food", c.food, v -> c.food = v));
         rows.addChild(toggle("foodKeepSlowdown", c.foodKeepSlowdown, v -> c.foodKeepSlowdown = v));
-        rows.addChild(toggle("pearls", c.pearls, v -> c.pearls = v));
-        rows.addChild(toggle("windCharges", c.windCharges, v -> c.windCharges = v));
         rows.addChild(toggle("bows", c.bows, v -> c.bows = v));
         rows.addChild(toggle("crossbows", c.crossbows, v -> c.crossbows = v));
         rows.addChild(toggle("maces", c.maces, v -> c.maces = v));
         rows.addChild(toggle("spears", c.spears, v -> c.spears = v));
-        layout.addToContents(grid);
+        section(rows, "throwables");
+        rows.addChild(toggle("pearls", c.pearls, v -> c.pearls = v));
+        rows.addChild(toggle("windCharges", c.windCharges, v -> c.windCharges = v));
+        rows.addChild(toggle("xpBottles", c.xpBottles, v -> c.xpBottles = v));
+        rows.addChild(toggle("potions", c.potions, v -> c.potions = v));
+        rows.addChild(toggle("arrows", c.arrows, v -> c.arrows = v));
+        rows.addChild(toggle("throwables", c.throwables, v -> c.throwables = v));
+        scroll = new ScrollableLayout(this.minecraft, grid, 120);
+        scroll.setMinWidth(BUTTON_WIDTH * 2 + 6);
+        layout.addToContents(scroll);
 
         layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, b -> this.onClose()).width(200).build());
         layout.visitWidgets(this::addRenderableWidget);
@@ -55,6 +66,8 @@ public final class ConfigScreen extends Screen {
 
     @Override
     protected void repositionElements() {
+        // As tall as the room between title and Done allows; it scrolls when the window is small.
+        scroll.setMaxHeight(Math.max(40, this.height - layout.getHeaderHeight() - layout.getFooterHeight() - 8));
         layout.arrangeElements();
     }
 

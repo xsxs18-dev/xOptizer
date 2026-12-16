@@ -4,13 +4,14 @@
   "package": "com.xsxs18.xoptizer.mixin",
   "compatibilityLevel": "${java}",
   "client": [
+    "AbstractArrowAccessor",
     "BowItemMixin",
     "ClientLevelAccessor",
+    "ClientCommonPacketListenerMixin",
     "ClientLevelMixin",
     "ClientPacketListenerMixin",
     "CrossbowItemMixin",
     "EndCrystalItemMixin",
-    "EnderpearlItemMixin",
     "EntityRenderDispatcherMixin",
     "LivingEntityAccessor",
     "LivingEntityMixin",
@@ -19,7 +20,7 @@
     "MultiPlayerGameModeMixin",
     "ProjectileMixin",
     "RespawnAnchorBlockMixin",
-    "WindChargeItemMixin"
+    "ThrowItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1
